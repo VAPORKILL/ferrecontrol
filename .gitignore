@@ -1,0 +1,12 @@
+node_modules/
+.env
+.env.*
+!.env.example
+coverage/
+*.log
+.DS_Store
+Thumbs.db
+
+# Las imágenes son datos subidos por el usuario; no se incluyen en el código fuente.
+/uploads/products/*
+!/uploads/products/.gitkeep

@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#17212b">
+  <title>FerreControl | Catálogo de productos</title>
+  <link rel="stylesheet" href="/css/styles.css">
+  <script src="/socket.io/socket.io.js" defer></script>
+  <script src="/js/app.js" defer></script>
+</head>
+<body class="store-body">
+  <header class="store-topbar">
+    <a class="brand" href="/">
+      <span class="brand-mark">FC</span>
+      <span>FerreControl<small>Tu ferretería en línea</small></span>
+    </a>
+    <div class="store-actions">
+      <span id="connectionStatus" class="connection-pill"><i></i> Conectando</span>
+      <a class="button button-outline" href="/trabajador.html">Acceso de trabajadores</a>
+    </div>
+  </header>
+
+  <main class="store-main">
+    <section class="store-hero">
+      <div class="store-hero-content">
+        <span class="eyebrow">MATERIAL Y HERRAMIENTAS</span>
+        <h1>Lo que necesitas para construir, reparar y avanzar.</h1>
+        <p>Consulta productos, revisa existencias y prepara tu pedido de forma sencilla. El catálogo se actualiza conforme cambia el inventario.</p>
+        <a class="button" href="#catalogo">Explorar catálogo <span aria-hidden="true">↓</span></a>
+      </div>
+    </section>
+
+    <section id="catalogo">
+      <div class="store-section-head">
+        <div><span class="eyebrow">CATÁLOGO</span><h2>Productos disponibles</h2><p>Encuentra lo que buscas por nombre, código o categoría.</p></div>
+        <span id="productCount" class="result-count">Cargando productos…</span>
+      </div>
+
+      <div class="catalog-toolbar">
+        <label class="search-box"><span aria-hidden="true">⌕</span><input id="productSearch" type="search" placeholder="Buscar herramientas, materiales, códigos…" aria-label="Buscar productos"></label>
+        <select id="categoryFilter" aria-label="Filtrar por categoría"><option value="">Todas las categorías</option></select>
+      </div>
+
+      <div id="productGrid" class="store-grid" aria-live="polite">
+        <p class="empty-state">Cargando catálogo…</p>
+      </div>
+    </section>
+
+    <section class="store-order" id="compra">
+      <div class="store-order-head">
+        <div><span class="eyebrow">TU PEDIDO</span><h2>Carrito de compra</h2><p class="muted">Revisa tus artículos antes de confirmar.</p></div>
+        <span id="cartCount" class="subtle-tag">0 artículos</span>
+      </div>
+      <div class="store-order-layout">
+        <section class="order-items" aria-label="Productos seleccionados">
+          <div id="cartItems"><p class="empty-state">Todavía no agregas productos.</p></div>
+          <div class="order-total"><span>Total estimado</span><strong id="cartTotal">$0.00</strong></div>
+        </section>
+        <form id="checkoutForm" class="order-checkout">
+          <h3>Datos para registrar el pedido</h3>
+          <label for="customerName">Nombre del cliente<input id="customerName" name="nombre" maxlength="100" autocomplete="name" required placeholder="Tu nombre"></label>
+          <label for="customerPhone">Teléfono <span>(opcional)</span><input id="customerPhone" name="telefono" maxlength="25" autocomplete="tel" placeholder="Número de contacto"></label>
+          <button id="checkoutButton" class="button button-primary button-wide" type="submit">Confirmar pedido →</button>
+          <p class="order-note">Pedido de demostración. No se realizan cobros ni pagos reales.</p>
+          <p id="checkoutMessage" class="form-message" role="status" aria-live="polite"></p>
+        </form>
+      </div>
+    </section>
+
+    <footer class="store-footer">FerreControl <span>·</span> Sistema de ventas e inventario</footer>
+  </main>
+</body>
+</html>

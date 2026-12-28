@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#17212b">
+  <title>FerreControl | Administración</title>
+  <link rel="stylesheet" href="/css/styles.css">
+  <script src="/socket.io/socket.io.js" defer></script>
+  <script src="/js/trabajador.js" defer></script>
+</head>
+<body class="admin-body">
+  <main id="loginSection" class="login-shell">
+    <section class="login-card">
+      <a class="brand brand-login" href="/">
+        <span class="brand-mark">FC</span>
+        <span>FerreControl<small>Administración de ferretería</small></span>
+      </a>
+      <div class="login-intro">
+        <span class="eyebrow">ACCESO DE PERSONAL</span>
+        <h1>Bienvenido de nuevo</h1>
+        <p>Inicia sesión para administrar inventario, movimientos y ventas.</p>
+      </div>
+      <form id="loginForm" class="form-stack">
+        <label for="email">Correo electrónico</label>
+        <input id="email" type="email" autocomplete="username" maxlength="150" required placeholder="trabajador@ferreteria.com">
+        <label for="password">Contraseña</label>
+        <input id="password" type="password" autocomplete="current-password" required placeholder="Tu contraseña">
+        <button class="button button-primary button-wide" type="submit">Iniciar sesión <span aria-hidden="true">→</span></button>
+        <p id="loginMessage" class="form-message" role="status"></p>
+      </form>
+      <div class="login-foot"><span class="status-dot"></span> Acceso privado para trabajadores</div>
+    </section>
+    <a class="back-link" href="/">← Volver al catálogo público</a>
+  </main>
+
+  <div id="dashboardSection" class="admin-app hidden">
+    <header class="admin-topbar">
+      <a class="brand" href="/">
+        <span class="brand-mark">FC</span>
+        <span>FerreControl<small>Centro de operaciones</small></span>
+      </a>
+      <div class="topbar-right">
+        <span id="workerConnectionStatus" class="connection-pill"><i></i> Conectando</span>
+        <div class="user-chip"><span class="user-avatar">FC</span><span id="welcomeWorker">Trabajador</span></div>
+        <button id="logoutButton" class="button button-quiet" type="button">Cerrar sesión</button>
+      </div>
+    </header>
+
+    <div class="admin-layout">
+      <aside class="sidebar">
+        <div class="sidebar-label">MENÚ PRINCIPAL</div>
+        <nav class="side-nav" aria-label="Navegación administrativa">
+          <button class="nav-item active" type="button" data-view="overview"><span class="nav-icon">⌂</span> Resumen</button>
+          <button class="nav-item" type="button" data-view="inventory"><span class="nav-icon">▦</span> Inventario</button>
+          <button class="nav-item" type="button" data-view="movements"><span class="nav-icon">⇄</span> Movimientos</button>
+          <button class="nav-item" type="button" data-view="sales"><span class="nav-icon">＄</span> Ventas</button>
+          <button class="nav-item" type="button" data-view="reports"><span class="nav-icon">▤</span> Reportes</button>
+        </nav>
+        <div class="sidebar-bottom">
+          <div class="sidebar-status"><span class="status-dot"></span><span>Sesión protegida</span></div>
+          <a class="catalog-link" href="/" target="_blank" rel="noopener">Abrir catálogo público ↗</a>
+        </div>
+      </aside>
+
+      <main class="admin-main">
+        <div class="page-heading">
+          <div>
+            <span class="eyebrow" id="viewEyebrow">VISTA GENERAL</span>
+            <h1 id="viewTitle">Resumen del negocio</h1>
+            <p id="viewDescription">Indicadores generales y actividad reciente de FerreControl.</p>
+          </div>
+          <div class="heading-actions">
+            <span class="today-label" id="todayLabel"></span>
+            <button id="quickAddButton" class="button button-primary" type="button">＋ Nuevo producto</button>
+          </div>
+        </div>
+
+        <section id="view-overview" class="view-panel">
+          <div class="section-title-row"><div><h2>Indicadores de hoy</h2><p>Resumen de ventas del día e inventario actual.</p></div><button class="button button-outline button-small" type="button" data-refresh="overview">Actualizar</button></div>
+          <div class="metric-grid">
+            <article class="metric-card"><div class="metric-head"><span>Ventas de hoy</span><span class="metric-icon metric-gold">＄</span></div><strong id="metricSales">$0.00</strong><small>Importe registrado</small></article>
+            <article class="metric-card"><div class="metric-head"><span>Operaciones</span><span class="metric-icon metric-blue">▤</span></div><strong id="metricTransactions">0</strong><small>Ventas registradas hoy</small></article>
+            <article class="metric-card"><div class="metric-head"><span>Productos activos</span><span class="metric-icon metric-violet">▦</span></div><strong id="metricProducts">0</strong><small>Artículos en catálogo</small></article>
+            <article class="metric-card"><div class="metric-head"><span>Stock por revisar</span><span class="metric-icon metric-red">!</span></div><strong id="metricLowStock">0</strong><small>Agotados o debajo del mínimo</small></article>
+          </div>
+
+          <div class="content-grid content-grid-overview">
+            <section class="surface-card">
+              <div class="card-heading"><div><h2>Productos más vendidos</h2><p>Unidades vendidas durante el día.</p></div><span class="subtle-tag">TOP 5</span></div>
+              <div id="topProductsList" class="ranking-list"><p class="empty-state">Cargando información…</p></div>
+            </section>
+            <section class="surface-card">
+              <div class="card-heading"><div><h2>Actividad de ventas</h2><p>Importe registrado por día.</p></div><span class="subtle-tag">HOY</span></div>
+              <div id="salesDayList" class="daily-list"><p class="empty-state">Cargando información…</p></div>
+            </section>
+          </div>
+
+          <section class="surface-card alert-card">
+            <div class="card-heading"><div><h2>Atención de inventario</h2><p>Artículos que requieren revisión.</p></div><button class="text-button" type="button" data-go="inventory">Ver inventario →</button></div>
+            <div id="lowStockList" class="low-stock-list"><p class="empty-state">Cargando inventario…</p></div>
+          </section>
+        </section>
+
+        <section id="view-inventory" class="view-panel hidden">
+          <div class="section-title-row"><div><h2>Catálogo de inventario</h2><p>Administra productos, precios y existencias.</p></div><button id="newProductButton" class="button button-primary" type="button">＋ Agregar producto</button></div>
+          <div class="toolbar surface-card">
+            <label class="search-box"><span aria-hidden="true">⌕</span><input id="inventorySearch" type="search" placeholder="Buscar por nombre o código…"></label>
+            <select id="inventoryCategory" aria-label="Filtrar por categoría"><option value="">Todas las categorías</option></select>
+            <select id="inventoryStockFilter" aria-label="Filtrar por estado"><option value="">Todos los estados</option><option value="ok">Disponible</option><option value="low">Stock bajo</option><option value="out">Agotado</option></select>
+            <span id="inventoryCount" class="result-count">0 productos</span>
+          </div>
+          <section class="surface-card table-card">
+            <div class="table-scroll"><table class="data-table"><thead><tr><th>Producto</th><th>Código</th><th>Categoría</th><th>Precio</th><th>Existencias</th><th>Estado</th><th class="align-right">Acciones</th></tr></thead><tbody id="workerProductRows"><tr><td colspan="7" class="table-empty">Cargando productos…</td></tr></tbody></table></div>
+          </section>
+        </section>
+
+        <section id="view-movements" class="view-panel hidden">
+          <div class="section-title-row"><div><h2>Movimientos de inventario</h2><p>Entradas por compra de mercancía, salidas y ajustes manuales.</p></div><button class="button button-outline" type="button" data-refresh="movements">Actualizar</button></div>
+          <div class="toolbar surface-card">
+            <label class="search-box"><span aria-hidden="true">⌕</span><input id="movementSearch" type="search" placeholder="Producto, código o motivo…"></label>
+            <select id="movementType"><option value="">Todos los movimientos</option><option value="ENTRADA">Entradas</option><option value="SALIDA">Salidas</option><option value="AJUSTE">Ajustes</option></select>
+            <input id="movementFrom" type="date" aria-label="Desde">
+            <input id="movementTo" type="date" aria-label="Hasta">
+          </div>
+          <section class="surface-card table-card"><div class="table-scroll"><table class="data-table"><thead><tr><th>Fecha</th><th>Producto</th><th>Movimiento</th><th>Cantidad</th><th>Motivo / referencia</th><th>Registró</th></tr></thead><tbody id="movementRows"><tr><td colspan="6" class="table-empty">Cargando movimientos…</td></tr></tbody></table></div><div class="pagination"><span id="movementPaginationInfo">—</span><div><button id="movementPrev" class="button button-outline button-small" type="button">Anterior</button><button id="movementNext" class="button button-outline button-small" type="button">Siguiente</button></div></div></section>
+        </section>
+
+        <section id="view-sales" class="view-panel hidden">
+          <div class="section-title-row"><div><h2>Historial de ventas</h2><p>Consulta operaciones registradas y revisa sus detalles.</p></div><button class="button button-outline" type="button" data-refresh="sales">Actualizar</button></div>
+          <div class="toolbar surface-card">
+            <label class="search-box"><span aria-hidden="true">⌕</span><input id="salesSearch" type="search" placeholder="Folio, cliente o teléfono…"></label>
+            <input id="salesFrom" type="date" aria-label="Desde">
+            <input id="salesTo" type="date" aria-label="Hasta">
+          </div>
+          <section class="surface-card table-card"><div class="table-scroll"><table class="data-table"><thead><tr><th>Folio</th><th>Fecha</th><th>Cliente</th><th>Teléfono</th><th>Total</th><th class="align-right">Detalle</th></tr></thead><tbody id="salesRows"><tr><td colspan="6" class="table-empty">Cargando ventas…</td></tr></tbody></table></div><div class="pagination"><span id="salesPaginationInfo">—</span><div><button id="salesPrev" class="button button-outline button-small" type="button">Anterior</button><button id="salesNext" class="button button-outline button-small" type="button">Siguiente</button></div></div></section>
+        </section>
+
+        <section id="view-reports" class="view-panel hidden">
+          <div class="section-title-row"><div><h2>Reportes del negocio</h2><p>Indicadores de ventas para el periodo seleccionado e inventario actual.</p></div><button class="button button-primary" id="runReportButton" type="button">Generar reporte</button></div>
+          <div class="report-filters surface-card"><label>Desde<input id="reportFrom" type="date"></label><label>Hasta<input id="reportTo" type="date"></label></div>
+          <div class="metric-grid report-metrics">
+            <article class="metric-card"><div class="metric-head"><span>Importe de ventas</span><span class="metric-icon metric-gold">＄</span></div><strong id="reportSales">$0.00</strong><small>En el periodo</small></article>
+            <article class="metric-card"><div class="metric-head"><span>Ventas registradas</span><span class="metric-icon metric-blue">▤</span></div><strong id="reportTransactions">0</strong><small>Operaciones en el periodo</small></article>
+            <article class="metric-card"><div class="metric-head"><span>Unidades disponibles</span><span class="metric-icon metric-violet">▦</span></div><strong id="reportUnits">0</strong><small>Existencias actuales</small></article>
+            <article class="metric-card"><div class="metric-head"><span>Valor del inventario</span><span class="metric-icon metric-green">◈</span></div><strong id="reportInventoryValue">$0.00</strong><small>Stock por precio actual</small></article>
+          </div>
+          <div class="content-grid">
+            <section class="surface-card"><div class="card-heading"><div><h2>Productos más vendidos</h2><p>Ordenados por unidades.</p></div></div><div id="reportTopProducts" class="ranking-list"><p class="empty-state">Genera un reporte.</p></div></section>
+            <section class="surface-card"><div class="card-heading"><div><h2>Ventas por día</h2><p>Importe por fecha.</p></div></div><div id="reportDailySales" class="daily-list"><p class="empty-state">Genera un reporte.</p></div></section>
+          </div>
+        </section>
+
+        <footer class="admin-footer">FerreControl <span>·</span> Sistema de ventas e inventario</footer>
+      </main>
+    </div>
+  </div>
+
+  <dialog id="productDialog" class="app-dialog">
+    <form id="productForm" class="dialog-form">
+      <div class="dialog-heading"><div><span class="eyebrow">CATÁLOGO</span><h2 id="productDialogTitle">Nuevo producto</h2></div><button class="icon-button" type="button" data-close="productDialog" aria-label="Cerrar">×</button></div>
+      <input id="productId" type="hidden">
+      <div class="form-grid">
+        <label>Código<input id="productCode" required maxlength="30" placeholder="HER020"></label>
+        <label>Nombre<input id="productName" required maxlength="120" placeholder="Nombre del producto"></label>
+        <label class="span-two">Descripción<input id="productDescription" maxlength="255" placeholder="Descripción breve"></label>
+        <label>Precio (MXN)<input id="productPrice" type="number" min="0" max="99999999.99" step="0.01" required></label>
+        <label>Stock mínimo<input id="productMin" type="number" min="0" max="2147483647" step="1" value="5" required></label>
+        <label>Categoría<select id="productCategory"><option value="">Sin categoría</option></select></label>
+        <label id="initialStockField">Stock inicial<input id="productStock" type="number" min="0" max="2147483647" step="1" value="0"></label>
+        <label class="span-two">Imagen del producto (JPG, PNG o WebP; máximo 3 MB)<input id="productImage" type="file" accept="image/jpeg,image/png,image/webp"></label>
+        <div class="product-image-editor span-two">
+          <div id="productImagePreview" class="product-image-preview"><span class="image-preview-empty">Sin imagen seleccionada</span></div>
+          <button id="removeProductImageButton" class="action-button action-danger hidden" type="button">Quitar imagen actual</button>
+        </div>
+      </div>
+      <p id="productMessage" class="form-message" role="status"></p>
+      <div class="dialog-actions"><button class="button button-outline" type="button" data-close="productDialog">Cancelar</button><button id="saveProductButton" class="button button-primary" type="submit">Guardar producto</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="entryDialog" class="app-dialog app-dialog-narrow">
+    <form id="entryForm" class="dialog-form">
+      <div class="dialog-heading"><div><span class="eyebrow">INVENTARIO</span><h2>Registrar entrada</h2><p id="entryProductName" class="dialog-subtitle"></p></div><button class="icon-button" type="button" data-close="entryDialog" aria-label="Cerrar">×</button></div>
+      <input id="entryProductId" type="hidden">
+      <label>Cantidad recibida<input id="entryQuantity" type="number" min="1" max="2147483647" step="1" value="1" required></label>
+      <p class="form-hint">La entrada se registrará en el historial de movimientos.</p>
+      <p id="entryMessage" class="form-message" role="status"></p>
+      <div class="dialog-actions"><button class="button button-outline" type="button" data-close="entryDialog">Cancelar</button><button id="saveEntryButton" class="button button-primary" type="submit">Registrar entrada</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="adjustDialog" class="app-dialog app-dialog-narrow">
+    <form id="adjustForm" class="dialog-form">
+      <div class="dialog-heading"><div><span class="eyebrow">CONTROL DE EXISTENCIAS</span><h2>Ajuste de inventario</h2><p id="adjustProductName" class="dialog-subtitle"></p></div><button class="icon-button" type="button" data-close="adjustDialog" aria-label="Cerrar">×</button></div>
+      <input id="adjustProductId" type="hidden">
+      <label>Tipo de ajuste<select id="adjustDirection" required><option value="AUMENTO">Aumentar existencias</option><option value="DISMINUCION">Disminuir existencias</option></select></label>
+      <label>Cantidad<input id="adjustQuantity" type="number" min="1" max="2147483647" step="1" value="1" required></label>
+      <label>Motivo del ajuste<textarea id="adjustNote" maxlength="255" rows="3" required placeholder="Explica por qué se modifica la existencia"></textarea></label>
+      <p id="adjustMessage" class="form-message" role="status"></p>
+      <div class="dialog-actions"><button class="button button-outline" type="button" data-close="adjustDialog">Cancelar</button><button id="saveAdjustButton" class="button button-primary" type="submit">Guardar ajuste</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="saleDialog" class="app-dialog">
+    <div class="dialog-form">
+      <div class="dialog-heading"><div><span class="eyebrow">DETALLE DE OPERACIÓN</span><h2 id="saleDialogTitle">Venta</h2><p id="saleDialogMeta" class="dialog-subtitle"></p></div><button class="icon-button" type="button" data-close="saleDialog" aria-label="Cerrar">×</button></div>
+      <div id="saleDialogContent" class="sale-detail-content"><p class="empty-state">Cargando detalle…</p></div>
+      <div class="dialog-actions"><button class="button button-primary" type="button" data-close="saleDialog">Cerrar</button></div>
+    </div>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
