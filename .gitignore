@@ -1,12 +1,22 @@
+# Dependencies
 node_modules/
+
+# Environment variables and secrets
 .env
 .env.*
 !.env.example
+
+# Test and coverage files
 coverage/
+
+# Logs
 *.log
+npm-debug.log*
+
+# Operating system files
 .DS_Store
 Thumbs.db
 
-# Las imágenes son datos subidos por el usuario; no se incluyen en el código fuente.
+# User uploaded product images
 /uploads/products/*
 !/uploads/products/.gitkeep
